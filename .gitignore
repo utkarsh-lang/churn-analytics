@@ -1,0 +1,11 @@
+# Data (too large, and it's UCI's data, not ours)
+data/
+
+# Virtual environment (rebuild with: pip install -r requirements.txt)
+.venv/
+
+# Python cache
+__pycache__/
+
+# Jupyter auto-saves
+.ipynb_checkpoints/
