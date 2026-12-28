@@ -1,15 +1,16 @@
-WITH eligible_customers AS(
+WITH eligible_customers AS (
     SELECT CustomerID
     FROM '../data/online_retail_purchases_all.parquet'
-    WHERE InvoiceDate < DATE'{cutoff}' + 1
+    WHERE CAST(InvoiceDate AS DATE) <= DATE '{cutoff}'
+      AND (cancellation_date IS NULL
+           OR CAST(cancellation_date AS DATE) > DATE '{cutoff}')
     GROUP BY CustomerID
-    HAVING MIN(DATE_DIFF('day', CAST(InvoiceDate AS DATE), DATE'{cutoff}')) <= {N1}
+    HAVING DATE_DIFF('day', MAX(CAST(InvoiceDate AS DATE)), DATE '{cutoff}') <= {N1}
 )
-SELECT DISTINCT e.CustomerID AS CustomerID,
+SELECT DISTINCT e.CustomerID,
        CASE WHEN a.CustomerID IS NULL THEN 1 ELSE 0 END AS churned
 FROM eligible_customers AS e
 LEFT JOIN '../data/online_retail_clean_final.parquet' AS a
-ON e.CustomerID = a.CustomerID AND CAST(a.InvoiceDate AS DATE) >= DATE'{cutoff}' + 1 
-       AND CAST(a.InvoiceDate AS DATE) < DATE'{cutoff}' + {N2}
- 
-
+  ON e.CustomerID = a.CustomerID
+ AND CAST(a.InvoiceDate AS DATE) >  DATE '{cutoff}'
+ AND CAST(a.InvoiceDate AS DATE) <= DATE '{cutoff}' + {N2}
